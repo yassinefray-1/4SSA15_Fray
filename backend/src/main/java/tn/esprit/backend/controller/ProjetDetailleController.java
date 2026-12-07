@@ -1,5 +1,6 @@
 package tn.esprit.backend.controller;
 
+import tn.esprit.backend.dto.ProjetDetailleDTO;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.backend.entity.ProjetDetaille;
@@ -16,12 +17,14 @@ public class ProjetDetailleController {
     IProjetDetailleService projetDetailleService;
 
     @PostMapping("/add")
-    public ProjetDetaille addProjetDetaille(@RequestBody ProjetDetaille projetDetaille) {
+    public ProjetDetaille addProjetDetaille(@RequestBody ProjetDetailleDTO projetDetailleDto) {
+        ProjetDetaille projetDetaille = projetDetailleDto.toEntity();
         return projetDetailleService.addProjetDetaille(projetDetaille);
     }
 
     @PutMapping("/update")
-    public ProjetDetaille updateProjetDetaille(@RequestBody ProjetDetaille projetDetaille) {
+    public ProjetDetaille updateProjetDetaille(@RequestBody ProjetDetailleDTO projetDetailleDto) {
+        ProjetDetaille projetDetaille = projetDetailleDto.toEntity();
         return projetDetailleService.updateProjetDetaille(projetDetaille);
     }
 
