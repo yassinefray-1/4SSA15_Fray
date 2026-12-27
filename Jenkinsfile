@@ -49,6 +49,19 @@ pipeline {
                 }
             }
         }
+        stage('Frontend Build & Push') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                  usernameVariable: 'DOCKER_USER',
+                                                  passwordVariable: 'DOCKER_PASS')]) {
+                    sh '''
+                        docker build -t $DOCKER_USER/frontend-app:latest ./frontend
+                        echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                        docker push $DOCKER_USER/frontend-app:latest || docker push $DOCKER_USER/frontend-app:latest
+                    '''
+                }
+            }
+        }
         stage('Deploy MySQL') {
             steps {
                 sh '''
@@ -88,6 +101,19 @@ pipeline {
                           -e SPRING_DATASOURCE_USERNAME=root \
                           -e SPRING_DATASOURCE_PASSWORD=root \
                           $DOCKER_USER/backend-app:latest
+                    '''
+                }
+            }
+        }
+        stage('Deploy frontend-app') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                  usernameVariable: 'DOCKER_USER',
+                                                  passwordVariable: 'DOCKER_PASS')]) {
+                    sh '''
+                        docker rm -f frontend-app || true
+                        docker run -d --name frontend-app --network devops-net \
+                          --restart on-failure -p 4200:80 $DOCKER_USER/frontend-app:latest
                     '''
                 }
             }
